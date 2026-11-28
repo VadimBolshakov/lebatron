@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — Построим вместе</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .form-input.input-error { border-color: #c33; box-shadow: 0 0 0 2px rgba(204,51,51,0.12); }
+  </style>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109030591', 'ym');
+
+    ym(109030591, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109030591" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__phone">
+        <svg viewBox="0 0 16 16"><path d="M13.6 10.2l-2.3-1c-.3-.1-.6 0-.8.2l-1 1.2c-1.8-1-3.3-2.4-4.3-4.3l1.2-1c.2-.2.3-.5.2-.8l-1-2.3C5.5 1.8 5.2 1.6 4.9 1.6L2.7 2c-.3.1-.5.3-.5.6 0 6.4 5.2 11.6 11.6 11.6.3 0 .5-.2.6-.5l.4-2.2c0-.3-.1-.6-.4-.7z"/></svg>
+        <a href="tel:+79151558025">+7 (915) 155-80-25</a>
+      </div>
+      <div class="topbar__auth" id="topbar-auth">
+        <a href="/login">Войти</a>
+        <span class="topbar__sep">|</span>
+        <a href="/register">Регистрация</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="header__logo">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+          <path d="M20 4L2 18h5v16h26V18h5L20 4z" fill="#3A7D44"/>
+          <path d="M15 34V22h10v12" fill="#FFF8E7" stroke="#C49A2A" stroke-width="1.5"/>
+          <rect x="11" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/>
+          <rect x="24" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/>
+        </svg>
+        <span class="header__logo-text"><span>Построим</span> вместе</span>
+      </a>
+      <nav class="header__nav">
+        <a href="/uchastki">Земельные участки</a>
+        <a href="/proekty">Проекты домов</a>
+        <a href="/podryadchiki">Строительство</a>
+        <a href="/podryadchiki#otdelka">Отделка</a>
+        <a href="/#reviews">Отзывы</a>
+        <a href="/analitika.html">Аналитика</a>
+      </nav>
+      <div class="header__actions">
+        <a href="/tendery" class="btn btn--primary btn--sm">Разместить объявление</a>
+      </div>
+      <div class="burger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Register Form -->
+  <div style="min-height:70vh; display:flex; align-items:center; justify-content:center; padding:120px 20px 60px;">
+    <div style="width:100%; max-width:440px;">
+      <div style="background:#fff; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,0.08); padding:40px 36px;">
+        <h1 style="font-family:var(--font-heading); font-size:1.6rem; text-align:center; margin-bottom:28px; color:var(--dark);">Создать аккаунт</h1>
+
+        <div id="register-error" style="display:none; background:#fee; color:#c33; border:1px solid #fcc; border-radius:8px; padding:12px 16px; margin-bottom:20px; font-size:0.9rem;"></div>
+
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" class="form-input" placeholder="Ваше имя" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="mail@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" name="phone" class="form-input" placeholder="+7(___) ___ __ __" required>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" class="form-input" placeholder="Минимум 6 символов" required minlength="6">
+          </div>
+
+          <div class="form-group">
+            <label for="password_confirm">Подтвердите пароль</label>
+            <input type="password" id="password_confirm" name="password_confirm" class="form-input" placeholder="Повторите пароль" required>
+          </div>
+
+          <div class="form-group" style="margin-top:12px;">
+            <label class="checkbox-label" style="font-size:0.85rem; line-height:1.4; align-items:flex-start;">
+              <input type="checkbox" id="agree-privacy" required>
+              <span class="checkmark" style="margin-top:2px;"></span>
+              Я соглашаюсь с <a href="/privacy.html" target="_blank" style="color:var(--green); text-decoration:underline;">политикой обработки персональных данных</a> и даю согласие на обработку моих персональных данных
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:8px;">Зарегистрироваться</button>
+        </form>
+
+        <p style="text-align:center; margin-top:20px; font-size:0.9rem; color:var(--gray);">
+          Уже есть аккаунт? <a href="/login" style="color:var(--green); font-weight:500;">Войти</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" style="padding:20px 0;">
+    <div class="container" style="text-align:center; font-size:0.85rem;">
+      &copy; 2024&ndash;2026 Построим вместе (Let’s build a house together — Lebahot.com). Все права защищены.
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    (function() {
+      // Init phone mask if available
+      var phoneInput = document.getElementById('phone');
+      if (phoneInput && typeof initPhoneMask === 'function') {
+        initPhoneMask(phoneInput);
+      }
+
+      // Снимаем подсветку ошибки, как только пользователь правит поле
+      ['name', 'email', 'phone', 'password', 'password_confirm'].forEach(function(id) {
+        var inp = document.getElementById(id);
+        if (inp) inp.addEventListener('input', function() { this.classList.remove('input-error'); });
+      });
+
+      // Запрет кириллицы в полях пароля (вычищаем при вводе/вставке)
+      ['password', 'password_confirm'].forEach(function(id) {
+        var inp = document.getElementById(id);
+        if (!inp) return;
+        inp.addEventListener('input', function() {
+          var cleaned = this.value.replace(/[а-яё]/gi, '');
+          if (cleaned !== this.value) {
+            var pos = this.selectionStart - (this.value.length - cleaned.length);
+            this.value = cleaned;
+            try { this.setSelectionRange(pos, pos); } catch (e) {}
+          }
+        });
+      });
+
+      var form = document.getElementById('register-form');
+      var errorDiv = document.getElementById('register-error');
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        errorDiv.style.display = 'none';
+
+        var name = form.name.value.trim();
+        var email = form.email.value.trim();
+        var phone = form.phone.value.trim();
+        var password = form.password.value;
+        var passwordConfirm = form.password_confirm.value;
+
+        var requiredFields = [
+          { el: document.getElementById('name'), value: name, label: 'Имя' },
+          { el: document.getElementById('email'), value: email, label: 'Email' },
+          { el: document.getElementById('phone'), value: phone, label: 'Телефон' },
+          { el: document.getElementById('password'), value: password, label: 'Пароль' },
+          { el: document.getElementById('password_confirm'), value: passwordConfirm, label: 'Подтвердите пароль' }
+        ];
+        requiredFields.forEach(function(f) { f.el.classList.remove('input-error'); });
+
+        var missing = requiredFields.filter(function(f) { return !String(f.value).trim(); });
+        if (missing.length) {
+          missing.forEach(function(f) { f.el.classList.add('input-error'); });
+          missing[0].el.focus();
+          var labels = missing.map(function(f) { return f.label; }).join(', ');
+          showError((missing.length === 1 ? 'Заполните обязательное поле: ' : 'Заполните обязательные поля: ') + labels);
+          return;
+        }
+
+        var emailRe = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        if (!emailRe.test(email)) {
+          document.getElementById('email').classList.add('input-error');
+          document.getElementById('email').focus();
+          if (/[^\x00-\x7F]/.test(email)) {
+            showError('Email должен быть на английском — используйте только латинские буквы');
+          } else {
+            showError('Введите корректный email (например, mail@example.com)');
+          }
+          return;
+        }
+
+        var phoneDigits = phone.replace(/\D/g, '');
+        if (phoneDigits.length !== 11) {
+          document.getElementById('phone').classList.add('input-error');
+          document.getElementById('phone').focus();
+          showError('Введите корректный номер телефона: +7(___) ___ __ __');
+          return;
+        }
+
+        if (password.length < 6) {
+          showError('Пароль должен содержать минимум 6 символов');
+          return;
+        }
+
+        if (/[а-яё]/i.test(password)) {
+          showError('Пароль не должен содержать русские буквы — используйте латиницу, цифры и символы');
+          return;
+        }
+
+        if (password !== passwordConfirm) {
+          showError('Пароли не совпадают');
+          return;
+        }
+
+        if (!document.getElementById('agree-privacy').checked) {
+          showError('Необходимо согласиться с политикой обработки персональных данных');
+          return;
+        }
+
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Регистрация...';
+
+        fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            phone: phone,
+            password: password
+          })
+        })
+        .then(function(res) {
+          return res.json().then(function(data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function(result) {
+          if (result.ok) {
+            window.location.href = '/cabinet';
+          } else {
+            showError(result.data.error || result.data.message || 'Ошибка регистрации. Попробуйте снова.');
+          }
+        })
+        .catch(function() {
+          showError('Ошибка соединения. Попробуйте позже.');
+        })
+        .finally(function() {
+          btn.disabled = false;
+          btn.textContent = 'Зарегистрироваться';
+        });
+      });
+
+      function showError(msg) {
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+      }
+    })();
+  </script>
+
+</body>
+</html>

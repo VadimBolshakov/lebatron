@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — Построим вместе</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin { padding-top: 24px; }
+    .admin__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .admin__stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: var(--white); border-radius: var(--radius-sm); padding: 20px; border: 1px solid var(--border); text-align: center; cursor: pointer; transition: all var(--transition); }
+    .stat-card:hover { border-color: var(--green); box-shadow: var(--shadow); }
+    .stat-card.active { border-color: var(--green); background: var(--green-pale); }
+    .stat-card__value { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--green); }
+    .stat-card__label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; }
+    .stat-card__badge { display: inline-block; background: var(--danger); color: var(--white); font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 6px; }
+    .admin-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+    .admin-table th, .admin-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .admin-table th { background: var(--bg-light); font-weight: 600; color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .admin-table tr:hover { background: var(--green-pale); }
+    .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .action-btns button { padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; }
+    .btn-approve { background: var(--green-pale); color: var(--green-dark); }
+    .btn-approve:hover { background: var(--green); color: var(--white); }
+    .btn-reject { background: #FFEBEE; color: var(--danger); }
+    .btn-reject:hover { background: var(--danger); color: var(--white); }
+    .btn-delete { background: #f5f5f5; color: var(--gray); }
+    .btn-delete:hover { background: var(--danger); color: var(--white); }
+    .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+    .status-badge--moderation { background: #FFF3E0; color: #E65100; }
+    .status-badge--active, .status-badge--open, .status-badge--published { background: var(--green-pale); color: var(--green-dark); }
+    .status-badge--rejected { background: #FFEBEE; color: var(--danger); }
+    .status-badge--draft { background: #f5f5f5; color: var(--gray); }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-bar .chip { font-size: 0.8rem; padding: 6px 14px; }
+    @media (max-width: 768px) {
+      .admin-table { font-size: 0.75rem; }
+      .admin-table th, .admin-table td { padding: 8px; }
+    }
+  </style>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109030591', 'ym');
+
+    ym(109030591, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109030591" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__phone">
+        <svg viewBox="0 0 16 16"><path d="M13.6 10.2l-2.3-1c-.3-.1-.6 0-.8.2l-1 1.2c-1.8-1-3.3-2.4-4.3-4.3l1.2-1c.2-.2.3-.5.2-.8l-1-2.3C5.5 1.8 5.2 1.6 4.9 1.6L2.7 2c-.3.1-.5.3-.5.6 0 6.4 5.2 11.6 11.6 11.6.3 0 .5-.2.6-.5l.4-2.2c0-.3-.1-.6-.4-.7z"/></svg>
+        <a href="tel:+79151558025">+7 (915) 155-80-25</a>
+      </div>
+      <div class="topbar__auth" id="topbar-auth">
+        <a href="/login">Войти</a>
+        <span class="topbar__sep">|</span>
+        <a href="/register">Регистрация</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/index.html" class="header__logo">
+        <svg viewBox="0 0 40 40" fill="none" width="38" height="38"><path d="M20 4L2 18h5v16h26V18h5L20 4z" fill="#3A7D44"/><path d="M15 34V22h10v12" fill="#FFF8E7" stroke="#C49A2A" stroke-width="1.5"/><rect x="11" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/><rect x="24" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/></svg>
+        <span class="header__logo-text"><span>Построим</span> вместе</span>
+      </a>
+      <nav class="header__nav">
+        <a href="/uchastki.html">Земельные участки</a>
+        <a href="/proekty.html">Проекты домов</a>
+        <a href="/podryadchiki.html">Строительство</a>
+        <a href="/podryadchiki.html#otdelka">Отделка</a>
+        <a href="/index.html#reviews">Отзывы</a>
+        <a href="/analitika.html">Аналитика</a>
+      </nav>
+      <div class="header__actions">
+        <a href="/cabinet" class="btn btn--primary btn--sm">Личный кабинет</a>
+      </div>
+      <div class="burger" aria-label="Меню"><span></span><span></span><span></span></div>
+    </div>
+  </header>
+  <nav class="mobile-nav">
+    <a href="/index.html">Главная</a>
+    <a href="/uchastki.html">Земельные участки</a>
+    <a href="/proekty.html">Проекты домов</a>
+    <a href="/podryadchiki.html">Строительство</a>
+    <a href="/podryadchiki.html#otdelka">Отделка</a>
+    <a href="/index.html#reviews">Отзывы</a>
+    <a href="/analitika.html">Аналитика</a>
+    <a href="/cabinet" style="color: var(--green);">Личный кабинет</a>
+  </nav>
+
+  <main>
+    <section class="section admin">
+      <div class="container">
+        <div class="admin__header">
+          <h1>Админ-панель</h1>
+          <a href="/cabinet" class="btn btn--ghost btn--sm">Личный кабинет</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="admin__stats" id="stats-grid"></div>
+
+        <!-- Filter -->
+        <div class="filter-bar" id="status-filter">
+          <div class="chip active" data-status="">Все</div>
+          <div class="chip" data-status="moderation">На модерации</div>
+          <div class="chip" data-status="draft">Черновики (блог)</div>
+          <div class="chip" data-status="active">Активные</div>
+          <div class="chip" data-status="rejected">Отклонённые</div>
+        </div>
+
+        <!-- Table -->
+        <div id="admin-table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__bottom" style="border-top:none;">
+        <span>&copy; 2026 Построим вместе (Let’s build a house together — Lebahot.com). Все права защищены.</span>
+        <div><a href="/privacy.html">Политика конфиденциальности</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+  var currentType = 'lands';
+  var currentStatus = '';
+  var currentUserId = null;
+  var LABELS = {lands:'Участки',projects:'Проекты',contractors:'Подрядчики',tenders:'Тендеры',blog:'Блог',reviews:'Отзывы',users:'Пользователи'};
+
+  document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/me').then(function(r){return r.json();}).then(function(data) {
+      if (!data.user || data.user.role !== 'admin') { window.location.href = '/'; return; }
+      currentUserId = data.user.id;
+      loadStats();
+      loadItems();
+    });
+
+    document.getElementById('status-filter').addEventListener('click', function(e) {
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      this.querySelectorAll('.chip').forEach(function(c){c.classList.remove('active');});
+      chip.classList.add('active');
+      currentStatus = chip.dataset.status;
+      if (currentType === 'users') { loadUsers(); return; }
+      loadItems();
+    });
+  });
+
+  function loadStats() {
+    fetch('/api/admin/stats').then(function(r){return r.json();}).then(function(stats) {
+      var html = '';
+      for (var key in stats) {
+        var s = stats[key];
+        var isActive = key === currentType;
+        html += '<div class="stat-card' + (isActive ? ' active' : '') + '" onclick="switchType(\'' + key + '\')">';
+        html += '<div class="stat-card__value">' + s.total + '</div>';
+        html += '<div class="stat-card__label">' + LABELS[key] + '</div>';
+        if (s.moderation > 0) html += '<div class="stat-card__badge">' + s.moderation + ' на модерации</div>';
+        html += '</div>';
+      }
+      document.getElementById('stats-grid').innerHTML = html;
+    });
+  }
+
+  function switchType(type) {
+    currentType = type;
+    document.querySelectorAll('.stat-card').forEach(function(c){c.classList.remove('active');});
+    event.target.closest('.stat-card').classList.add('active');
+    var filterBar = document.getElementById('status-filter');
+    if (type === 'users') { filterBar.style.display = 'none'; loadUsers(); return; }
+    filterBar.style.display = '';
+    loadItems();
+  }
+
+  function loadItems() {
+    var url = '/api/admin/items?type=' + currentType + (currentStatus ? '&status=' + currentStatus : '');
+    fetch(url).then(function(r){return r.json();}).then(function(data) {
+      var items = data.items || [];
+      if (!items.length) {
+        document.getElementById('admin-table-wrap').innerHTML = '<div style="text-align:center;padding:48px;color:var(--gray);">Нет элементов</div>';
+        return;
+      }
+      var titleField = currentType === 'contractors' ? 'company_name' : 'title';
+      var html = '<table class="admin-table"><thead><tr><th>ID</th><th>Название</th><th>Автор</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead><tbody>';
+      items.forEach(function(item) {
+        var name = item[titleField] || item.title || item.company_name || '—';
+        var statusText = {moderation:'На модерации',active:'Активно',open:'Открыт',published:'Опубликовано',rejected:'Отклонено',draft:'Черновик'}[item.status] || item.status;
+        html += '<tr>';
+        html += '<td>' + item.id + '</td>';
+        html += '<td>' + name + '</td>';
+        html += '<td>' + (item.author_name || '—') + '<br><small style="color:var(--gray);">' + (item.author_email || '') + '</small></td>';
+        html += '<td><span class="status-badge status-badge--' + item.status + '">' + statusText + '</span></td>';
+        html += '<td>' + new Date(item.created_at).toLocaleDateString('ru-RU') + '</td>';
+        html += '<td><div class="action-btns">';
+        if (item.status === 'moderation' || item.status === 'draft') {
+          html += '<button class="btn-approve" onclick="approveItem(' + item.id + ')">Одобрить</button>';
+          html += '<button class="btn-reject" onclick="rejectItem(' + item.id + ')">Отклонить</button>';
+        }
+        html += '<button class="btn-delete" onclick="deleteItem(' + item.id + ')">Удалить</button>';
+        html += '</div></td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('admin-table-wrap').innerHTML = html;
+    });
+  }
+
+  function loadUsers() {
+    fetch('/api/admin/users').then(function(r){return r.json();}).then(function(data) {
+      var users = data.users || [];
+      var html = '<table class="admin-table"><thead><tr><th>ID</th><th>Имя</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Дата</th><th>Действия</th></tr></thead><tbody>';
+      users.forEach(function(u) {
+        html += '<tr><td>' + u.id + '</td><td>' + u.name + '</td><td>' + u.email + '</td><td>' + (u.phone || '—') + '</td>';
+        html += '<td><span class="status-badge status-badge--' + (u.role === 'admin' ? 'active' : 'moderation') + '">' + u.role + '</span></td>';
+        html += '<td>' + new Date(u.created_at).toLocaleDateString('ru-RU') + '</td>';
+        html += '<td><div class="action-btns">';
+        if (u.role === 'user') html += '<button class="btn-approve" onclick="setRole(' + u.id + ',\'admin\')">Сделать админом</button>';
+        else html += '<button class="btn-reject" onclick="setRole(' + u.id + ',\'user\')">Убрать админа</button>';
+        if (u.id !== currentUserId) html += '<button class="btn-delete" onclick="deleteUser(' + u.id + ')">Удалить</button>';
+        else html += '<span style="font-size:0.7rem;color:var(--gray);align-self:center;">это вы</span>';
+        html += '</div></td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('admin-table-wrap').innerHTML = html;
+    });
+  }
+
+  function approveItem(id) {
+    fetch('/api/admin/items/' + id + '/approve?type=' + currentType, {method:'PUT'}).then(function(){loadItems();loadStats();});
+  }
+  function rejectItem(id) {
+    fetch('/api/admin/items/' + id + '/reject?type=' + currentType, {method:'PUT'}).then(function(){loadItems();loadStats();});
+  }
+  function deleteItem(id) {
+    if (!confirm('Удалить этот элемент?')) return;
+    fetch('/api/admin/items/' + id + '?type=' + currentType, {method:'DELETE'}).then(function(){loadItems();loadStats();});
+  }
+  function setRole(id, role) {
+    fetch('/api/admin/users/' + id + '/role', {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:role})}).then(function(){loadUsers();});
+  }
+  function deleteUser(id) {
+    if (!confirm('Удалить этого пользователя?\n\nВсе его объявления (участки, проекты, подрядчики, тендеры, отзывы) будут удалены безвозвратно.')) return;
+    fetch('/api/admin/users/' + id, {method:'DELETE'}).then(function(r){return r.json();}).then(function(data){
+      if (data && data.error) { alert(data.error); return; }
+      loadUsers();
+      loadStats();
+    });
+  }
+  </script>
+</body>
+</html>

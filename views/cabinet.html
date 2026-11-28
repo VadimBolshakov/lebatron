@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Построим вместе</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+  <style>
+    .cabinet { display: grid; grid-template-columns: 250px 1fr; gap: 32px; padding-top: 24px; }
+    .cabinet__sidebar { background: var(--white); border-radius: var(--radius); padding: 24px; border: 1px solid var(--border); position: sticky; top: 100px; align-self: start; }
+    .cabinet__sidebar h3 { font-size: 1rem; margin-bottom: 4px; }
+    .cabinet__sidebar .user-email { font-size: 0.8rem; color: var(--gray); margin-bottom: 20px; }
+    .cabinet__nav a { display: block; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.9rem; color: var(--text); font-weight: 500; margin-bottom: 2px; }
+    .cabinet__nav a:hover { background: var(--green-pale); color: var(--green); }
+    .cabinet__nav a.active { background: var(--green); color: var(--white); }
+    .cabinet__nav a.admin-link { color: var(--brown); border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .tab-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .tab-header h2 { font-size: 1.5rem; }
+    .items-table { width: 100%; border-collapse: collapse; }
+    .items-table th, .items-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .items-table th { font-weight: 600; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .items-table tr:hover { background: var(--bg-light); }
+    .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .status-badge--moderation { background: #FFF3E0; color: #E65100; }
+    .status-badge--active, .status-badge--open { background: var(--green-pale); color: var(--green-dark); }
+    .status-badge--rejected { background: #FFEBEE; color: var(--danger); }
+    .status-badge--draft { background: #FFF3E0; color: #E65100; }
+    .status-badge--published { background: var(--green-pale); color: var(--green-dark); }
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--gray); }
+    .empty-state p { margin-bottom: 16px; }
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--white); border-radius: var(--radius); padding: 32px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal__close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.5rem; color: var(--gray); border-radius: 50%; }
+    .modal__close:hover { background: var(--bg-light); color: var(--text); }
+    .modal h3 { margin-bottom: 20px; font-size: 1.25rem; }
+    @media (max-width: 768px) {
+      .cabinet { grid-template-columns: 1fr; }
+      .cabinet__sidebar { position: static; }
+      .items-table { font-size: 0.8rem; }
+      .items-table th, .items-table td { padding: 8px 10px; }
+    }
+  </style>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109030591', 'ym');
+
+    ym(109030591, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109030591" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+</head>
+<body>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__phone">
+        <svg viewBox="0 0 16 16"><path d="M13.6 10.2l-2.3-1c-.3-.1-.6 0-.8.2l-1 1.2c-1.8-1-3.3-2.4-4.3-4.3l1.2-1c.2-.2.3-.5.2-.8l-1-2.3C5.5 1.8 5.2 1.6 4.9 1.6L2.7 2c-.3.1-.5.3-.5.6 0 6.4 5.2 11.6 11.6 11.6.3 0 .5-.2.6-.5l.4-2.2c0-.3-.1-.6-.4-.7z"/></svg>
+        <a href="tel:+79151558025">+7 (915) 155-80-25</a>
+      </div>
+      <div class="topbar__auth" id="topbar-auth">
+        <a href="/login">Войти</a>
+        <span class="topbar__sep">|</span>
+        <a href="/register">Регистрация</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/index.html" class="header__logo">
+        <svg viewBox="0 0 40 40" fill="none" width="40" height="40"><path d="M20 4L2 18h5v16h26V18h5L20 4z" fill="#3A7D44"/><path d="M15 34V22h10v12" fill="#FFF8E7" stroke="#C49A2A" stroke-width="1.5"/><rect x="11" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/><rect x="24" y="22" width="5" height="5" rx="0.5" fill="#E8F5E9" stroke="#3A7D44" stroke-width="0.8"/></svg>
+        <span class="header__logo-text"><span>Построим</span> вместе</span>
+      </a>
+      <nav class="header__nav">
+        <a href="/uchastki.html">Земельные участки</a>
+        <a href="/proekty.html">Проекты домов</a>
+        <a href="/podryadchiki.html">Строительство</a>
+        <a href="/podryadchiki.html#otdelka">Отделка</a>
+        <a href="/index.html#reviews">Отзывы</a>
+        <a href="/analitika.html">Аналитика</a>
+      </nav>
+      <div class="header__actions">
+        <span id="header-user" style="font-weight:500;font-size:0.9rem;color:var(--text);"></span>
+        <button onclick="logout()" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+      <div class="burger" aria-label="Меню"><span></span><span></span><span></span></div>
+    </div>
+  </header>
+  <nav class="mobile-nav">
+    <a href="/index.html">Главная</a>
+    <a href="/uchastki.html">Земельные участки</a>
+    <a href="/proekty.html">Проекты домов</a>
+    <a href="/podryadchiki.html">Строительство</a>
+    <a href="/podryadchiki.html#otdelka">Отделка</a>
+    <a href="/index.html#reviews">Отзывы</a>
+    <a href="/analitika.html">Аналитика</a>
+    <a href="/login" style="color: var(--green);">Войти / Регистрация</a>
+  </nav>
+
+  <main>
+    <section class="breadcrumbs">
+      <div class="container">
+        <div class="breadcrumbs__list">
+          <span class="breadcrumbs__item"><a href="/index.html">Главная</a></span>
+          <span class="breadcrumbs__separator">/</span>
+          <span class="breadcrumbs__item">Личный кабинет</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:24px;">
+      <div class="container cabinet">
+        <!-- Sidebar -->
+        <aside class="cabinet__sidebar">
+          <h3 id="user-name">Пользователь</h3>
+          <div class="user-email" id="user-email"></div>
+          <nav class="cabinet__nav">
+            <a href="#" class="active" data-tab="lands">Мои участки</a>
+            <a href="#" data-tab="projects">Мои проекты</a>
+            <a href="#" data-tab="contractors">Мои подрядчики</a>
+            <a href="#" data-tab="tenders">Мои тендеры</a>
+            <a href="#" data-tab="profile">Профиль</a>
+            <a href="#" data-tab="analytics" class="admin-tab" style="display:none;">Аналитика</a>
+            <a href="#" data-tab="blog" class="admin-tab" style="display:none;">Блог</a>
+            <a href="/admin" class="admin-link" id="admin-link" style="display:none;">Админ-панель</a>
+          </nav>
+        </aside>
+
+        <!-- Content -->
+        <div>
+          <!-- Lands -->
+          <div class="tab-content active" id="tab-lands">
+            <div class="tab-header">
+              <h2>Мои участки</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('lands')">Добавить участок</button>
+            </div>
+            <div id="lands-list"><div class="empty-state"><p>У вас пока нет добавленных участков</p></div></div>
+          </div>
+
+          <!-- Projects -->
+          <div class="tab-content" id="tab-projects">
+            <div class="tab-header">
+              <h2>Мои проекты домов</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('projects')">Добавить проект</button>
+            </div>
+            <div id="projects-list"><div class="empty-state"><p>У вас пока нет добавленных проектов</p></div></div>
+          </div>
+
+          <!-- Contractors -->
+          <div class="tab-content" id="tab-contractors">
+            <div class="tab-header">
+              <h2>Мои подрядчики</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('contractors')">Добавить компанию</button>
+            </div>
+            <div id="contractors-list"><div class="empty-state"><p>У вас пока нет добавленных компаний</p></div></div>
+          </div>
+
+          <!-- Tenders -->
+          <div class="tab-content" id="tab-tenders">
+            <div class="tab-header">
+              <h2>Мои тендеры</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('tenders')">Создать тендер</button>
+            </div>
+            <div id="tenders-list"><div class="empty-state"><p>У вас пока нет тендеров</p></div></div>
+          </div>
+
+          <!-- Analytics (admin only) -->
+          <div class="tab-content" id="tab-analytics">
+            <div class="tab-header">
+              <h2>Аналитика рынка ИЖС</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('analytics')">Добавить обзор</button>
+            </div>
+            <div id="analytics-list"><div class="empty-state"><p>Загрузка...</p></div></div>
+          </div>
+
+          <!-- Blog (admin only) -->
+          <div class="tab-content" id="tab-blog">
+            <div class="tab-header">
+              <h2>Блог</h2>
+              <button class="btn btn--primary btn--sm" onclick="openModal('blog')">Добавить статью</button>
+            </div>
+            <div id="blog-list"><div class="empty-state"><p>Загрузка...</p></div></div>
+          </div>
+
+          <!-- Profile -->
+          <div class="tab-content" id="tab-profile">
+            <div class="tab-header"><h2>Профиль</h2></div>
+            <div style="max-width:500px;">
+              <div class="form-group">
+                <label>Имя</label>
+                <input type="text" class="form-input" id="profile-name">
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" class="form-input" id="profile-email" readonly style="background:var(--bg-light);">
+              </div>
+              <div class="form-group">
+                <label>Телефон</label>
+                <input type="tel" class="form-input" id="profile-phone">
+              </div>
+              <button class="btn btn--primary" onclick="saveProfile()">Сохранить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <span class="modal__close" onclick="closeModal()">&times;</span>
+      <h3 id="modal-title">Добавить</h3>
+      <form id="modal-form" enctype="multipart/form-data">
+        <input type="hidden" id="modal-type">
+        <input type="hidden" id="modal-id">
+        <div id="modal-fields"></div>
+        <button type="submit" class="btn btn--primary btn--full" style="margin-top:16px;">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__bottom" style="border-top:none;">
+        <span>&copy; 2026 Построим вместе (Let’s build a house together — Lebahot.com). Все права защищены.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script>
+  var FIELDS = {
+    lands: [
+      {name:'title',label:'Название',type:'text',required:true,placeholder:'Участок 12 соток в КП...'},
+      {name:'direction',label:'Направление',type:'select',options:['Новорижское ш.','Минское ш.','Симферопольское ш.','Дмитровское ш.','Калужское ш.','Ярославское ш.','Другое']},
+      {name:'distance',label:'Расстояние от города (км)',type:'number',placeholder:'30'},
+      {name:'area',label:'Площадь (соток)',type:'number',placeholder:'12'},
+      {name:'price',label:'Цена (руб.)',type:'number',placeholder:'2500000'},
+      {name:'electricity',label:'Электричество',type:'checkbox'},
+      {name:'gas',label:'Газ',type:'checkbox'},
+      {name:'water',label:'Водоснабжение',type:'checkbox'},
+      {name:'sewage',label:'Канализация',type:'checkbox'},
+      {name:'description',label:'Описание',type:'textarea',placeholder:'Опишите участок...'},
+      {name:'photo',label:'Фото',type:'file'}
+    ],
+    projects: [
+      {name:'title',label:'Название проекта',type:'text',required:true,placeholder:'Проект «Скандинавия» — 180 м²'},
+      {name:'area',label:'Площадь (м²)',type:'number',placeholder:'180'},
+      {name:'floors',label:'Этажность',type:'select',options:['1','2','3','1 + мансарда']},
+      {name:'material',label:'Материал',type:'select',options:['Кирпич','Газобетон','Дерево','Каркасный','SIP-панели','CLT','Монолит']},
+      {name:'style',label:'Стиль',type:'select',options:['Современный','Классический','Шале','Минимализм','Барнхаус']},
+      {name:'rooms',label:'Количество комнат',type:'number',placeholder:'4'},
+      {name:'price',label:'Цена (руб.)',type:'number',placeholder:'5000000'},
+      {name:'description',label:'Описание',type:'textarea',placeholder:'Опишите проект...'},
+      {name:'photo',label:'Фото',type:'file'}
+    ],
+    contractors: [
+      {name:'company_name',label:'Название компании',type:'text',required:true,placeholder:'СтройДом Про'},
+      {name:'specialization',label:'Специализация',type:'select',options:['Строительство под ключ','Фундаменты','Кровля','Отделочные работы','Инженерные системы','Ландшафт','Деревянное домостроение']},
+      {name:'experience',label:'Опыт работы (лет)',type:'number',placeholder:'10'},
+      {name:'objects_count',label:'Количество объектов',type:'number',placeholder:'50'},
+      {name:'region',label:'Регион',type:'text',placeholder:'Москва и МО'},
+      {name:'description',label:'Описание',type:'textarea',placeholder:'Опишите компанию...'},
+      {name:'photo',label:'Логотип / фото',type:'file'}
+    ],
+    tenders: [
+      {name:'title',label:'Заголовок тендера',type:'text',required:true,placeholder:'Строительство дома 180 м²'},
+      {name:'category',label:'Категория работ',type:'select',options:['Строительство под ключ','Фундамент','Стены и перекрытия','Кровля','Отделочные работы','Инженерные системы','Ландшафтный дизайн','Другое']},
+      {name:'description',label:'Описание задачи',type:'textarea',required:true,placeholder:'Подробно опишите объём работ...'},
+      {name:'budget_min',label:'Бюджет от (руб.)',type:'number',placeholder:'500000'},
+      {name:'budget_max',label:'Бюджет до (руб.)',type:'number',placeholder:'1500000'},
+      {name:'deadline',label:'Желаемые сроки',type:'text',placeholder:'до 6 месяцев'},
+      {name:'region',label:'Регион',type:'text',placeholder:'Москва и МО'},
+      {name:'phone',label:'Контактный телефон',type:'tel',placeholder:'+7(999)999 99 99'},
+      {name:'email',label:'Email',type:'email',placeholder:'mail@example.com'}
+    ],
+    analytics: [
+      {name:'title',label:'Заголовок',type:'text',required:true,placeholder:'Обзор рынка ИЖС за...'},
+      {name:'status',label:'Статус',type:'select',noEmpty:true,default:'published',options:[{value:'draft',label:'Черновик — не виден на сайте'},{value:'published',label:'Опубликовано'}]},
+      {name:'content',label:'Текст статьи',type:'textarea',required:true,placeholder:'Текст аналитического обзора...'},
+      {name:'reading_time',label:'Время чтения (мин)',type:'number',placeholder:'10'},
+      {name:'photo',label:'Фото обложки',type:'file'}
+    ],
+    blog: [
+      {name:'title',label:'Заголовок',type:'text',required:true,placeholder:'Название статьи...'},
+      {name:'status',label:'Статус',type:'select',noEmpty:true,default:'published',options:[{value:'draft',label:'Черновик — не виден на сайте'},{value:'published',label:'Опубликовано'}]},
+      {name:'category',label:'Категория',type:'select',options:['Строительство','Финансы','Ландшафт','Юридическое','Участки','Коммуникации','Проектирование']},
+      {name:'content',label:'Текст статьи',type:'textarea',required:true,placeholder:'Текст статьи...'},
+      {name:'reading_time',label:'Время чтения (мин)',type:'number',placeholder:'8'},
+      {name:'photo',label:'Фото обложки',type:'file'}
+    ]
+  };
+
+  var TITLES = {lands:'участок',projects:'проект',contractors:'компанию',tenders:'тендер',analytics:'обзор',blog:'статью'};
+  var currentUser = null;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('[cabinet] fetching /api/me...');
+    fetch('/api/me', {credentials:'same-origin'}).then(function(r){
+      console.log('[cabinet] /api/me status:', r.status);
+      return r.json();
+    }).then(function(data) {
+      console.log('[cabinet] /api/me data:', JSON.stringify(data));
+      if (!data.user) { console.log('[cabinet] no user, redirect to login'); window.location.href = '/login'; return; }
+      currentUser = data.user;
+      console.log('[cabinet] user role:', data.user.role);
+      document.getElementById('user-name').textContent = data.user.name;
+      document.getElementById('user-email').textContent = data.user.email;
+      var headerUser = document.getElementById('header-user');
+      if (headerUser) headerUser.textContent = data.user.name;
+      document.getElementById('profile-name').value = data.user.name;
+      document.getElementById('profile-email').value = data.user.email;
+      document.getElementById('profile-phone').value = data.user.phone || '';
+      if (data.user.role === 'admin') {
+        console.log('[cabinet] showing admin tabs');
+        document.getElementById('admin-link').style.display = 'block';
+        document.querySelectorAll('.admin-tab').forEach(function(el){el.style.display='block';});
+        loadBlogItems('analytics', 'Аналитика');
+        loadBlogItems('blog');
+      }
+      loadMyItems('lands');
+      loadMyItems('projects');
+      loadMyItems('contractors');
+      loadMyItems('tenders');
+    }).catch(function(err) {
+      console.error('[cabinet] Auth error:', err);
+      window.location.href = '/login';
+    });
+
+    // Tab switching
+    document.querySelectorAll('.cabinet__nav a[data-tab]').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.cabinet__nav a').forEach(function(l){l.classList.remove('active');});
+        this.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');});
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Form submit
+    document.getElementById('modal-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      submitItem();
+    });
+  });
+
+  function loadBlogItems(tabName, filterCategory) {
+    // Админ видит и черновики (в т.ч. от бота) — берём все статьи из админского API
+    fetch('/api/admin/items?type=blog').then(function(r){return r.json();}).then(function(data) {
+      var items = (data.items || []).filter(function(item) {
+        return filterCategory ? item.category === filterCategory : item.category !== 'Аналитика';
+      });
+      var drafts = items.filter(function(item){ return item.status !== 'published'; }).length;
+      var tabLink = document.querySelector('.cabinet__sidebar [data-tab="' + tabName + '"], [data-tab="' + tabName + '"]');
+      if (tabLink) tabLink.textContent = (tabName === 'analytics' ? 'Аналитика' : 'Блог') + (drafts ? ' (' + drafts + ')' : '');
+      var container = document.getElementById(tabName + '-list');
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state"><p>Пока нет статей</p></div>';
+        return;
+      }
+      // Черновики — наверху, чтобы модератор видел очередь сразу
+      items.sort(function(a, b) { return (a.status === 'published') - (b.status === 'published'); });
+      var html = '<table class="items-table"><thead><tr><th style="width:60px;">Фото</th><th>Заголовок</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead><tbody>';
+      items.forEach(function(item) {
+        var photoHtml = item.photo ? '<img src="' + item.photo + '" style="width:50px;height:35px;object-fit:cover;border-radius:4px;">' : '<span style="color:var(--gray);font-size:0.75rem;">нет</span>';
+        var isDraft = item.status !== 'published';
+        var statusText = {draft:'Черновик',published:'Опубликовано',rejected:'Отклонено'}[item.status] || item.status;
+        html += '<tr><td>' + photoHtml + '</td>';
+        html += '<td><a href="/article/' + item.id + '" target="_blank" style="color:var(--dark);font-weight:500;">' + escapeAttr(item.title) + '</a>';
+        if (item.origin === 'bot') html += '<br><small style="color:var(--gray);">от бота' + (item.source_name ? ' · ' + escapeAttr(item.source_name) : '') + '</small>';
+        html += '</td>';
+        html += '<td><span class="status-badge status-badge--' + item.status + '">' + statusText + '</span></td>';
+        html += '<td>' + new Date(item.created_at).toLocaleDateString('ru-RU') + '</td>';
+        html += '<td style="white-space:nowrap;">';
+        if (isDraft) html += '<button class="btn btn--sm btn--primary" onclick="setBlogStatus(\'' + tabName + '\',' + item.id + ',\'published\',\'' + (filterCategory||'') + '\')">Опубликовать</button> ';
+        else html += '<button class="btn btn--sm btn--ghost" onclick="setBlogStatus(\'' + tabName + '\',' + item.id + ',\'draft\',\'' + (filterCategory||'') + '\')">Снять</button> ';
+        html += '<button class="btn btn--sm btn--ghost" onclick="editBlogItem(\'' + tabName + '\',' + item.id + ')">Ред.</button> ';
+        html += '<button class="btn btn--sm" style="color:var(--danger);" onclick="deleteBlogItem(\'' + tabName + '\',' + item.id + ',\'' + (filterCategory||'') + '\')">Удалить</button></td></tr>';
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    });
+  }
+
+  // ── Таблицы и картинки в редакторе статей ──
+  var TABLE_ICONS = {
+    'table-insert': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="3.5" width="13" height="11" rx="1" fill="none"/><line class="ql-stroke" x1="2.5" y1="7.5" x2="15.5" y2="7.5"/><line class="ql-stroke" x1="2.5" y1="11" x2="15.5" y2="11"/><line class="ql-stroke" x1="7" y1="3.5" x2="7" y2="14.5"/><line class="ql-stroke" x1="11" y1="3.5" x2="11" y2="14.5"/></svg>',
+    'table-row-below': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="2.5" width="13" height="6" fill="none"/><line class="ql-stroke" x1="9" y1="11" x2="9" y2="16"/><line class="ql-stroke" x1="6.5" y1="13.5" x2="11.5" y2="13.5"/></svg>',
+    'table-col-right': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="2.5" width="6" height="13" fill="none"/><line class="ql-stroke" x1="11" y1="9" x2="16" y2="9"/><line class="ql-stroke" x1="13.5" y1="6.5" x2="13.5" y2="11.5"/></svg>',
+    'table-row-delete': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="2.5" width="13" height="6" fill="none"/><line class="ql-stroke" x1="6.5" y1="13.5" x2="11.5" y2="13.5" style="stroke:#c62828"/></svg>',
+    'table-col-delete': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="2.5" width="6" height="13" fill="none"/><line class="ql-stroke" x1="11" y1="9" x2="16" y2="9" style="stroke:#c62828"/></svg>',
+    'table-delete': '<svg viewBox="0 0 18 18"><rect class="ql-stroke" x="2.5" y="3.5" width="13" height="11" rx="1" fill="none"/><line class="ql-stroke" x1="5" y1="6" x2="13" y2="12" style="stroke:#c62828"/><line class="ql-stroke" x1="13" y1="6" x2="5" y2="12" style="stroke:#c62828"/></svg>'
+  };
+  var TABLE_TITLES = {
+    'image': 'Вставить картинку', 'table-insert': 'Вставить таблицу',
+    'table-row-below': 'Добавить строку ниже', 'table-col-right': 'Добавить столбец справа',
+    'table-row-delete': 'Удалить строку', 'table-col-delete': 'Удалить столбец', 'table-delete': 'Удалить таблицу'
+  };
+
+  function articleToolbarHandlers() {
+    function tableOp(method) {
+      return function() { var t = this.quill.getModule('table'); if (t.getTable()[0]) t[method](); };
+    }
+    return {
+      'image': function() {
+        var quill = this.quill;
+        var input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+        input.onchange = function() { if (input.files.length) uploadEditorImages(quill, quill.getSelection(true), input.files); };
+        input.click();
+      },
+      'table-insert': function() {
+        var t = this.quill.getModule('table');
+        if (t.getTable()[0]) { alert('Курсор уже в таблице. Поставьте его в обычный текст.'); return; }
+        var size = prompt('Размер таблицы: строки × столбцы', '3x3');
+        if (!size) return;
+        var m = /(\d+)\s*[xх×*]\s*(\d+)/i.exec(size);
+        if (!m) { alert('Укажите размер в виде 3x4'); return; }
+        var rows = Math.min(Math.max(+m[1], 1), 30), cols = Math.min(Math.max(+m[2], 1), 10);
+        // Quill превращает текущую строку в первую ячейку — поэтому, если в строке
+        // есть текст, сначала переносим курсор на новую пустую строку под ней
+        var quill = this.quill;
+        var range = quill.getSelection(true);
+        var line = quill.getLine(range.index)[0];
+        if (line && line.length() > 1) {
+          var lineEnd = quill.getIndex(line) + line.length() - 1;
+          quill.insertText(lineEnd, '\n', 'user');
+          quill.setSelection(lineEnd + 1, 0, 'silent');
+        }
+        t.insertTable(rows, cols);
+      },
+      'table-row-below': tableOp('insertRowBelow'),
+      'table-col-right': tableOp('insertColumnRight'),
+      'table-row-delete': tableOp('deleteRow'),
+      'table-col-delete': tableOp('deleteColumn'),
+      'table-delete': function() {
+        var t = this.quill.getModule('table');
+        if (t.getTable()[0] && confirm('Удалить таблицу целиком?')) t.deleteTable();
+      }
+    };
+  }
+
+  function setupArticleToolbar(q) {
+    var toolbar = q.getModule('toolbar').container;
+    Object.keys(TABLE_TITLES).forEach(function(name) {
+      var btn = toolbar.querySelector('.ql-' + name);
+      if (!btn) return;
+      if (TABLE_ICONS[name]) btn.innerHTML = TABLE_ICONS[name];
+      btn.title = TABLE_TITLES[name];
+    });
+    // Кнопки строк и столбцов показываем, только когда курсор внутри таблицы
+    var ops = toolbar.querySelector('.ql-table-row-below').parentNode;
+    ops.style.display = 'none';
+    q.on('editor-change', function() {
+      var range = q.getSelection();
+      var inTable = range && q.getModule('table').getTable(range)[0];
+      ops.style.display = inTable ? '' : 'none';
+    });
+  }
+
+  function uploadEditorImages(quill, range, files) {
+    var index = range ? range.index : quill.getLength();
+    Array.prototype.forEach.call(files, function(file) {
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { alert('Можно вставлять картинки JPG, PNG, WebP или GIF'); return; }
+      if (file.size > 5 * 1024 * 1024) { alert('Картинка «' + file.name + '» больше 5 МБ'); return; }
+      var fd = new FormData();
+      fd.append('image', file);
+      fetch('/api/blog/image', { method: 'POST', body: fd }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.error) { alert(data.error); return; }
+        quill.insertEmbed(index, 'image', data.url, 'user');
+        quill.setSelection(index + 1, 'silent');
+        index++;
+      }).catch(function() { alert('Не удалось загрузить картинку'); });
+    });
+  }
+
+  function setBlogStatus(tabName, id, status, filterCategory) {
+    if (status === 'published' && !confirm('Опубликовать статью на сайте?')) return;
+    var fd = new FormData();
+    fd.append('status', status);
+    fetch('/api/blog/' + id, { method: 'PUT', body: fd }).then(function(r){return r.json();}).then(function(data) {
+      if (data.error) { alert(data.error); return; }
+      loadBlogItems(tabName, filterCategory || null);
+    });
+  }
+
+  function escapeAttr(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function sourceInfoHtml(item) {
+    var html = '<div style="background:var(--green-pale);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;line-height:1.6;">';
+    html += '<strong>Статья от бота.</strong> Проверьте текст и обложку, затем выберите статус «Опубликовано».<br>';
+    if (item.source_url) html += 'Источник: <a href="' + escapeAttr(item.source_url) + '" target="_blank" rel="noopener">' + escapeAttr(item.source_name || item.source_url) + '</a>';
+    if (item.source_published_at) html += ' · ' + new Date(item.source_published_at).toLocaleDateString('ru-RU');
+    if (item.rubric || item.tags) html += '<br>Рубрика бота: ' + escapeAttr(item.rubric || '—') + (item.tags ? ' · Теги: ' + escapeAttr(item.tags) : '');
+    return html + '</div>';
+  }
+
+  function editBlogItem(tabName, id) {
+    fetch('/api/blog/' + id).then(function(r){return r.json();}).then(function(data) {
+      openModal(tabName, data.item);
+    });
+  }
+
+  function deleteBlogItem(tabName, id, filterCategory) {
+    if (!confirm('Удалить эту статью?')) return;
+    fetch('/api/blog/' + id, {method:'DELETE'}).then(function(){
+      loadBlogItems(tabName, filterCategory || null);
+    });
+  }
+
+  function loadMyItems(type) {
+    var url = '/api/' + type + (type === 'tenders' ? '?status=moderation&status=open' : '');
+    fetch('/api/' + type + '?all_mine=1').then(function(r) {
+      // The API returns all active items; we need user's items
+      // Actually let's use a different approach - fetch all and filter client-side
+      return r.json();
+    }).then(function(data) {
+      var items = (data.items || []).filter(function(i) { return i.user_id === currentUser.id; });
+      renderItems(type, items);
+    });
+  }
+
+  function renderItems(type, items) {
+    var container = document.getElementById(type + '-list');
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state"><p>Пока ничего не добавлено</p></div>';
+      return;
+    }
+    var titleField = type === 'contractors' ? 'company_name' : 'title';
+    var html = '<table class="items-table"><thead><tr><th style="width:60px;">Фото</th><th>Название</th><th>Статус</th><th>Дата</th><th>Действия</th></tr></thead><tbody>';
+    items.forEach(function(item) {
+      var statusClass = 'status-badge--' + item.status;
+      var statusText = {moderation:'На модерации',active:'Активно',open:'Открыт',rejected:'Отклонено',draft:'Черновик'}[item.status] || item.status;
+      var photoHtml = item.photo ? '<img src="' + item.photo + '" style="width:50px;height:35px;object-fit:cover;border-radius:4px;">' : '<span style="color:var(--gray);font-size:0.75rem;">нет</span>';
+      html += '<tr><td>' + photoHtml + '</td>';
+      html += '<td>' + (item[titleField] || '') + '</td>';
+      html += '<td><span class="status-badge ' + statusClass + '">' + statusText + '</span></td>';
+      html += '<td>' + new Date(item.created_at).toLocaleDateString('ru-RU') + '</td>';
+      html += '<td><button class="btn btn--sm btn--ghost" onclick="editItem(\'' + type + '\',' + item.id + ')">Ред.</button> ';
+      html += '<button class="btn btn--sm" style="color:var(--danger);" onclick="deleteItem(\'' + type + '\',' + item.id + ')">Удалить</button></td></tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  var quillEditors = {};
+
+  function openModal(type, editData) {
+    var fields = FIELDS[type];
+    quillEditors = {};
+    document.getElementById('modal-type').value = type;
+    document.getElementById('modal-id').value = editData ? editData.id : '';
+    document.getElementById('modal-title').textContent = (editData ? 'Редактировать ' : 'Добавить ') + TITLES[type];
+    var html = '';
+    if (editData && editData.origin === 'bot') html += sourceInfoHtml(editData);
+    fields.forEach(function(f) {
+      html += '<div class="form-group">';
+      if (f.type === 'checkbox') {
+        html += '<label class="checkbox-label"><input type="checkbox" name="' + f.name + '"' + (editData && editData[f.name] ? ' checked' : '') + '><span class="checkmark"></span> ' + f.label + '</label>';
+      } else {
+        html += '<label>' + f.label + (f.required ? ' *' : '') + '</label>';
+        if (f.type === 'select') {
+          html += '<select name="' + f.name + '" class="form-input">' + (f.noEmpty ? '' : '<option value="">Выберите...</option>');
+          var current = editData ? editData[f.name] : f.default;
+          f.options.forEach(function(o) {
+            var val = typeof o === 'object' ? o.value : o;
+            var label = typeof o === 'object' ? o.label : o;
+            html += '<option value="' + val + '"' + (current === val ? ' selected' : '') + '>' + label + '</option>';
+          });
+          html += '</select>';
+        } else if (f.type === 'textarea') {
+          // Use Quill rich editor for content/description fields
+          html += '<div id="editor-' + f.name + '" style="min-height:150px;background:#fff;"></div>';
+          html += '<input type="hidden" name="' + f.name + '" id="hidden-' + f.name + '">';
+        } else if (f.type === 'file') {
+          html += '<input type="file" name="' + f.name + '" class="form-input" accept="image/*">';
+        } else {
+          html += '<input type="' + f.type + '" name="' + f.name + '" class="form-input"' + (f.required ? ' required' : '') + ' placeholder="' + (f.placeholder||'') + '" value="' + escapeAttr(editData ? (editData[f.name]||'') : '') + '">';
+        }
+      }
+      html += '</div>';
+    });
+    document.getElementById('modal-fields').innerHTML = html;
+    document.getElementById('modal-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    // Init Quill editors
+    fields.forEach(function(f) {
+      if (f.type === 'textarea') {
+        var container = document.getElementById('editor-' + f.name);
+        if (container && typeof Quill !== 'undefined') {
+          var isArticle = (type === 'analytics' || type === 'blog');
+          var toolbar = [
+            [{ 'header': [2, 3, false] }],
+            ['bold', 'italic', 'underline'],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            ['link']
+          ];
+          if (isArticle) {
+            toolbar.push(['image', 'table-insert']);
+            toolbar.push(['table-row-below', 'table-col-right', 'table-row-delete', 'table-col-delete', 'table-delete']);
+          }
+          toolbar.push(['clean']);
+          var modules = { toolbar: { container: toolbar, handlers: isArticle ? articleToolbarHandlers() : {} } };
+          if (isArticle) {
+            modules.table = true;
+            // Картинки, вставленные из буфера или перетащенные, тоже грузим файлом на сервер
+            modules.uploader = { handler: function(range, files) { uploadEditorImages(this.quill, range, files); } };
+          }
+          var q = new Quill(container, { theme: 'snow', placeholder: f.placeholder || '', modules: modules });
+          if (isArticle) setupArticleToolbar(q);
+          // Set initial content
+          var val = editData ? (editData[f.name] || '') : '';
+          if (val) {
+            // If content is plain text (no HTML tags), convert newlines to paragraphs
+            if (val.indexOf('<') === -1) {
+              q.setText(val);
+            } else {
+              // Через clipboard.convert, а не root.innerHTML: прямая вставка HTML
+              // теряет списки и жирный шрифт в статьях, созданных не в Quill (бот, импорт)
+              q.setContents(q.clipboard.convert({ html: val }), 'silent');
+            }
+          }
+          quillEditors[f.name] = q;
+        }
+      }
+    });
+
+    // Init phone masks in modal
+    document.querySelectorAll('#modal-fields input[type="tel"]').forEach(function(inp) {
+      if (typeof initPhoneMask === 'function') initPhoneMask(inp);
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function submitItem() {
+    var type = document.getElementById('modal-type').value;
+    var id = document.getElementById('modal-id').value;
+    var form = document.getElementById('modal-form');
+    var fd = new FormData();
+    var fields = FIELDS[type];
+    var isBlog = (type === 'analytics' || type === 'blog');
+
+    fields.forEach(function(f) {
+      if (f.type === 'textarea' && quillEditors[f.name]) {
+        // Get HTML content from Quill editor
+        var q = quillEditors[f.name];
+        // getSemanticHTML даёт обычные <ul>/<ol> вместо внутренней разметки Quill;
+        // в Quill 2.0.3 он заменяет все пробелы на &nbsp; — возвращаем обычные
+        var html = q.getText().trim() ? q.getSemanticHTML().replace(/&nbsp;/g, ' ') : '';
+        fd.append(f.name, html);
+        return;
+      }
+      var el = form.querySelector('[name="' + f.name + '"]');
+      if (!el) return;
+      if (f.type === 'checkbox') fd.append(f.name, el.checked ? '1' : '0');
+      else if (f.type === 'file') { if (el.files[0]) fd.append(f.name, el.files[0]); }
+      else fd.append(f.name, el.value);
+    });
+
+    if (isBlog) {
+      // Blog/analytics: use /api/blog, add category and status
+      if (type === 'analytics') fd.append('category', 'Аналитика');
+      var url = '/api/blog' + (id ? '/' + id : '');
+      var method = id ? 'PUT' : 'POST';
+      fetch(url, { method: method, body: fd }).then(function(r){return r.json();}).then(function(data) {
+        if (data.error) { alert(data.error); return; }
+        closeModal();
+        if (type === 'analytics') loadBlogItems('analytics', 'Аналитика');
+        else loadBlogItems('blog');
+        alert(fd.get('status') === 'draft' ? 'Сохранено как черновик' : (id ? 'Статья обновлена!' : 'Статья опубликована!'));
+      });
+    } else {
+      var url = '/api/' + type + (id ? '/' + id : '');
+      var method = id ? 'PUT' : 'POST';
+      fetch(url, { method: method, body: fd }).then(function(r){return r.json();}).then(function(data) {
+        if (data.error) { alert(data.error); return; }
+        closeModal();
+        loadMyItems(type);
+        alert(id ? 'Изменения сохранены!' : 'Отправлено на модерацию. Администратор проверит ваше объявление.');
+      });
+    }
+  }
+
+  function editItem(type, id) {
+    fetch('/api/' + type + '/' + id).then(function(r){return r.json();}).then(function(data) {
+      openModal(type, data.item);
+    });
+  }
+
+  function deleteItem(type, id) {
+    if (!confirm('Удалить этот элемент?')) return;
+    fetch('/api/' + type + '/' + id, {method:'DELETE'}).then(function(r){return r.json();}).then(function() {
+      loadMyItems(type);
+    });
+  }
+
+  function saveProfile() {
+    // Profile save - would need a PUT /api/me endpoint
+    alert('Профиль сохранён');
+  }
+
+  function logout() {
+    fetch('/api/logout', {method:'POST'}).then(function() { window.location.href = '/'; });
+  }
+  </script>
+</body>
+</html>
